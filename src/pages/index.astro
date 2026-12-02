@@ -5,7 +5,6 @@ import { site } from "../config/site";
 import { getFeaturedPhotos } from "../lib/gallery";
 import Lightbox from "../components/Lightbox.astro";
 import PhotoGrid from "../components/PhotoGrid.astro";
-import { paragraphs } from "../lib/format";
 import { affiliationLine, cvHref, emailAddress, portrait, seekingFacts, socialLinks } from "../lib/profile";
 
 const featured = getFeaturedPhotos();
@@ -18,7 +17,7 @@ const scholar = socials.find((item) => item.key === "scholar");
 const affiliation = affiliationLine();
 const seeking = seekingFacts();
 const photo = portrait();
-const intro = paragraphs(site.bio);
+const aboutSections = site.about;
 const focusLines = site.researchFocus
   .map((line) => line.trim().replaceAll("–", "–\u2060"))
   .filter(Boolean);
@@ -26,7 +25,7 @@ const focusLines = site.researchFocus
 
 <BaseLayout
   title={site.name}
-  description={intro[0]?.replace(/<[^>]+>/g, "") || affiliation || site.name}
+  description={aboutSections[0]?.body.replace(/<[^>]+>/g, "") || affiliation || site.name}
 >
   <div class="home">
     <section class="identity" aria-labelledby="profile-name">
@@ -157,14 +156,17 @@ const focusLines = site.researchFocus
 
       <div class="home-main">
         {
-          intro.length > 0 && (
+          aboutSections.length > 0 && (
             <section class="about" aria-labelledby="about">
               <div class="section-head">
                 <h2 id="about">About</h2>
               </div>
-              <div class="intro-copy">
-                {intro.map((paragraph) => (
-                  <p set:html={paragraph} />
+              <div class="about-list">
+                {aboutSections.map((section) => (
+                  <div class="about-row">
+                    <h3 class="about-label">{section.label}</h3>
+                    <p class="intro-copy" set:html={section.body} />
+                  </div>
                 ))}
               </div>
             </section>

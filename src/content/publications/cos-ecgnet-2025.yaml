@@ -9,7 +9,7 @@ authors:
 venue: Neurocomputing
 year: 2025
 month: 12
-summary: "Proposes Cos-ECGNet, a lightweight, interpretable single-lead ECG network for wearable sleep-apnea detection. Using learnable cosine filters and RRI–amplitude fusion with only 1,186 parameters, it achieves 91.82% accuracy (97.43% AUC) on Apnea-ECG and 79.63% on UCDDB, with Grad-CAM confirming apnea-related rhythm patterns. Contributed methodology, formal analysis, and original-draft writing."
+summary: "Developed an ultra-compact, interpretable deep-learning model for sleep-apnea screening from single-lead ECG. By delivering strong accuracy at a fraction of typical model sizes, it makes reliable, explainable home screening practical for everyday wearable devices instead of overnight sleep labs."
 tags:
   - Deep learning
   - ECG

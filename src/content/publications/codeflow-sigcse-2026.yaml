@@ -5,7 +5,7 @@ authors:
 venue: SIGCSE TS
 year: 2026
 month: 2
-summary: "Introduces CodeFlow, a web-based LLM system that translates student code into interactive flowcharts for real-time visual debugging feedback. It highlights syntax and logic errors directly on the diagram and generates an adaptive reference flowchart aligned with the student’s own algorithmic approach without revealing the complete code, piloted in CS1 Java at Utah State University."
+summary: "Built an AI-powered web tool that turns student code into visual flowchart feedback so beginners can spot and fix mistakes on their own without being handed complete solutions. Piloted in introductory Java at Utah State University, it helps students understand program structure and develop independent debugging skills."
 tags:
   - Large language models
   - CS education

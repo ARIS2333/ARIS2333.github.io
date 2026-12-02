@@ -283,7 +283,40 @@ main:focus {
 }
 
 .about .section-head {
-  margin-bottom: 0.95rem;
+  margin-bottom: 0;
+}
+
+.about-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-row {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: start;
+  padding: 1.05rem 0;
+}
+
+.about-row + .about-row {
+  border-top: 1px solid var(--line);
+}
+
+.about-row:last-child {
+  padding-bottom: 0;
+}
+
+.about-label {
+  margin: 0;
+  padding-top: 0.36rem;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--accent);
 }
 
 .intro-copy p + p {
@@ -1798,6 +1831,16 @@ main:focus {
 
   .highlights-grid {
     grid-template-columns: 1fr;
+  }
+
+  .about-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    padding: 0.9rem 0;
+  }
+
+  .about-label {
+    padding-top: 0;
   }
 
   .blog-browser,
