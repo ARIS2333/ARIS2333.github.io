@@ -1,0 +1,16 @@
+title: "CIALLO: Chrome-based Interactive Agent for LLM-powered Learning Online"
+authors:
+  - Kehao Zheng
+  - Yang Shi
+venue: AIED Workshop
+year: 2026
+month: 6
+summary: "Built a Chrome extension that brings a customizable, animated AI learning companion directly into YouTube lectures. By pairing accurate, timestamp-grounded explanations with expressive social presence right in the browser sidebar, it helps self-directed video learners get instant help without losing focus or feeling isolated."
+tags:
+  - Large language models
+  - Pedagogical agents
+  - Video-based learning
+  - Human-AI interaction
+links:
+  paper: https://extendedhorizon.com/aied2026ws-ai-hci-ls/program/
+  pdf: /papers/ciallo-aied-2026.pdf
