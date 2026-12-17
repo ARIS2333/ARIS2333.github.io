@@ -27,6 +27,10 @@ export const site = {
       body: `My analytical foundation comes from physics at Taishan College, Shandong University in China, including an exchange year at Bar-Ilan University in Israel analyzing brain signals in sleep-apnea cohort studies. I also co-authored a <a href="/papers/cos-ecgnet-2025.pdf" target="_blank" rel="noopener noreferrer">paper</a> proposing a lightweight, interpretable neural network for sleep-apnea detection from single-lead ECG.`,
     },
     {
+      label: "Quantum Computing",
+      body: `As a research intern at the University of Science and Technology of China, I built circuits on <strong>trapped-ion hardware</strong>, controlled laser pulses to manipulate ions, and analyzed experimental data. This experience gave me a strong foundation in <strong>quantum algorithms and quantum information</strong>.`,
+    },
+    {
       label: "Hobbies",
       body: `Outside of work, I enjoy traveling with a camera—my <a href="/gallery">gallery</a> collects photographs from Israel, Japan, Hong Kong, and elsewhere.`,
     },

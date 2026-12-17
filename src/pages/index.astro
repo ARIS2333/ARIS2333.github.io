@@ -1,11 +1,11 @@
 ---
-import { Image } from "astro:assets";
+import Presentation from "../components/Presentation.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site } from "../config/site";
 import { getFeaturedPhotos } from "../lib/gallery";
 import Lightbox from "../components/Lightbox.astro";
 import PhotoGrid from "../components/PhotoGrid.astro";
-import { affiliationLine, cvHref, emailAddress, portrait, seekingFacts, socialLinks } from "../lib/profile";
+import { affiliationLine, cvHref, emailAddress, seekingFacts, socialLinks } from "../lib/profile";
 
 const featured = getFeaturedPhotos();
 const cv = cvHref();
@@ -16,7 +16,6 @@ const linkedin = socials.find((item) => item.key === "linkedin");
 const scholar = socials.find((item) => item.key === "scholar");
 const affiliation = affiliationLine();
 const seeking = seekingFacts();
-const photo = portrait();
 const aboutSections = site.about;
 const focusLines = site.researchFocus
   .map((line) => line.trim().replaceAll("–", "–\u2060"))
@@ -30,23 +29,7 @@ const focusLines = site.researchFocus
   <div class="home">
     <section class="identity" aria-labelledby="profile-name">
         <div class="identity-heading">
-          {
-            photo.image ? (
-              <Image
-                class="portrait"
-                src={photo.image}
-                alt={photo.alt}
-                width={320}
-                widths={[128, 256, 320, 640]}
-                sizes="(max-width: 720px) 6rem, 15rem"
-                format="webp"
-                loading="eager"
-                fetchpriority="high"
-              />
-            ) : photo.src.startsWith("/") ? (
-              <img class="portrait" src={photo.src} alt={photo.alt} width="1024" height="847" />
-            ) : null
-          }
+          <Presentation />
           <div>
             <h1 class="name" id="profile-name">{site.name}</h1>
             {affiliation && <p class="affiliation">{affiliation}</p>}

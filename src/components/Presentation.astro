@@ -1,0 +1,359 @@
+---
+import { Image } from "astro:assets";
+import { site } from "../config/site";
+import { getPublications } from "../lib/content";
+import { portrait } from "../lib/profile";
+import street from "../assets/photographs/🇮🇱Tel Aviv/01_3_featured.JPG";
+import mountains from "../assets/photographs/🇺🇸Logan/05_3_featured.JPEG";
+import harbor from "../assets/photographs/🇭🇰Hong Kong/04_3_featured.jpg";
+import temple from "../assets/photographs/🇯🇵Uji/02_3_featured.JPG";
+import alley from "../assets/photographs/🇮🇱Jerusalem/01_3_featured.jpg";
+
+const photo = portrait();
+const slides = [
+  { label: "Introduction", title: site.name },
+  { label: "Research & Industry", title: "My Experience", experience: [
+    ["2022–2023", "USTC 🇨🇳", "Quantum computing in the Ion Trap Lab"],
+    ["2023–2024", "Bar-Ilan University 🇮🇱", "Complex network analysis of brain signals"],
+    ["2024–2025", "Shandong University 🇨🇳", "Brain–computer interfaces"],
+    ["2025–2026", "Bybit 🇭🇰", "Application Security Development Engineer"],
+  ] },
+  { label: "Research Interests", title: "Research Interests", interests: [
+    "AI-Enhanced Feedback", "Adaptive Interventions",
+    "Multimodal Interaction", "Quantum Computing", "Curriculum Design",
+  ] },
+  { label: "Publications", title: "Publications", papers: await getPublications() },
+  { label: "Photography", title: "Photography", photos: [
+    { src: street, alt: "Winding street below a clock tower" },
+    { src: harbor, alt: "Harbor skyline through a ferry window" },
+    { src: mountains, alt: "Snowy peaks under storm clouds" },
+    { src: temple, alt: "Temple reflected in a pond" },
+    { src: alley, alt: "Black-and-white photograph of a man walking beneath lanterns in a narrow alley" },
+  ] },
+  { label: "Contact", title: "Let’s talk.", note: site.email, url: new URL(site.url).host },
+];
+const number = (n: number) => String(n).padStart(2, "0");
+---
+
+<button class="portrait launch" aria-label="Start introduction presentation" title="Start presentation" aria-haspopup="dialog">
+  {photo.image ? <Image src={photo.image} alt={photo.alt} widths={[128, 320, 640, 960]} sizes="(max-width: 720px) 6rem, 15rem" loading="eager" fetchpriority="high" /> :
+    photo.src.startsWith("/") && <img src={photo.src} alt={photo.alt} />}
+  <span aria-hidden="true">▶</span>
+</button>
+<dialog id="presentation" aria-label="Introduction presentation">
+  <header>
+    <button data-overview aria-haspopup="dialog">☰ &nbsp; Overview</button>
+    <button data-close aria-label="Exit presentation">Exit &nbsp; ×</button>
+  </header>
+  <div class="stage" aria-live="polite">
+    {slides.map((slide, i) => (
+      <section hidden={i !== 0}>
+        <div>
+          {slide.label !== slide.title && <small>{slide.label}</small>}
+          <h2>{slide.title}</h2>
+          {i === 0 && <p>Computer Science Ph.D. Student<br/>Utah State University</p>}
+          {slide.note && <p>{slide.note}</p>}
+          {slide.url && <p>{slide.url}</p>}
+        </div>
+        {i === 0 && (photo.image ? <Image src={photo.image} width={960} alt={photo.alt} /> :
+          photo.src.startsWith("/") && <img src={photo.src} alt={photo.alt} />)}
+        {slide.interests && (
+          <div class="interests">
+            {slide.interests.map(interest => <span>{interest}</span>)}
+          </div>
+        )}
+        {slide.experience?.map(([years, institution, focus]) => (
+          <div class="row experience">
+            <span class="years">{years}</span>
+            <strong>{institution}</strong>
+            <span>{focus}</span>
+          </div>
+        ))}
+        {slide.papers?.map(({ data }) => (
+          <div class="row paper">
+            <span class="years">{data.year}</span>
+            <span>{data.venue}</span>
+            <strong>{data.title}</strong>
+          </div>
+        ))}
+        {slide.photos && <div class="photos">{slide.photos.map(({src, alt}) =>
+          <Image src={src} width={src === mountains ? 1600 : 800} alt={alt} />
+        )}</div>}
+      </section>
+    ))}
+  </div>
+  <footer>
+    <button data-prev aria-label="Previous slide">←</button>
+    <span><b>01</b> / {number(slides.length)}</span>
+    <button data-next aria-label="Next slide">→</button>
+  </footer>
+  <dialog aria-label="Slide overview">
+    <header>Overview<button aria-label="Close overview">×</button></header>
+    {slides.map((slide, i) => <button class="preview" aria-label={slide.title}>
+      {number(i + 1)} &nbsp; {slide.label}
+      <div aria-hidden="true"></div>
+    </button>)}
+  </dialog>
+</dialog>
+
+<script>
+  const deck = document.querySelector<HTMLDialogElement>("#presentation")!;
+  const menu = deck.querySelector("dialog")!;
+  const slides = [...deck.querySelectorAll("section")];
+  const previews = [...menu.querySelectorAll<HTMLButtonElement>(".preview")];
+  const prev = deck.querySelector<HTMLButtonElement>("[data-prev]")!;
+  const next = deck.querySelector<HTMLButtonElement>("[data-next]")!;
+  let current = 0;
+  let ownsFullscreen = false;
+
+  function show(index: number) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== current;
+      previews[i].setAttribute("aria-current", String(i === current));
+    });
+    deck.querySelector("b")!.textContent = String(current + 1).padStart(2, "0");
+    prev.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+  }
+
+  document.querySelector(".launch")!.addEventListener("click", () => {
+    show(0);
+    deck.showModal();
+    const root = document.documentElement;
+    if (!document.fullscreenElement && root.requestFullscreen) {
+      ownsFullscreen = true;
+      root.requestFullscreen().catch(() => { ownsFullscreen = false; });
+    }
+  });
+  deck.addEventListener("close", () => {
+    if (ownsFullscreen && document.fullscreenElement) document.exitFullscreen();
+    ownsFullscreen = false;
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (ownsFullscreen && !document.fullscreenElement) {
+      menu.close();
+      deck.close();
+    }
+  });
+  deck.querySelector("[data-close]")!.addEventListener("click", () => deck.close());
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  previews.forEach((button, i) => {
+    button.onclick = () => {
+      menu.close();
+      show(i);
+    };
+  });
+  function overview() {
+    previews.forEach((button, i) => {
+      const holder = button.querySelector("div")!;
+      if (holder.firstChild) return;
+      const copy = slides[i].cloneNode(true) as HTMLElement;
+      copy.hidden = false;
+      holder.append(copy);
+    });
+    menu.showModal();
+    previews[current].focus();
+    previews[current].scrollIntoView({block: "nearest"});
+  }
+  deck.querySelector("[data-overview]")!.addEventListener("click", overview);
+  menu.querySelector("button")!.onclick = () => menu.close();
+  menu.onclick = event => {
+    if (event.target === menu && event.clientX >= menu.getBoundingClientRect().right) menu.close();
+  };
+  deck.onkeydown = event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || menu.open) return;
+    switch (event.key) {
+      case "ArrowRight": case "PageDown": show(current + 1); break;
+      case "ArrowLeft": case "PageUp": show(current - 1); break;
+      case "Home": show(0); break;
+      case "End": show(slides.length - 1); break;
+      case "o": overview(); break;
+      default: return;
+    }
+    event.preventDefault();
+  };
+</script>
+
+<style>
+  button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .launch { position: relative; overflow: hidden; }
+  .launch img { display: block; width: 100%; }
+  .launch span {
+    position: absolute;
+    bottom: 6%;
+    right: 6%;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface);
+    font: 13px var(--font-sans);
+    box-shadow: 0 1px 6px #24211e33;
+  }
+  .launch:is(:hover,:focus-visible) span { color: white; background: var(--link); }
+  :global(html:has(#presentation[open])) { overflow: hidden; }
+  dialog {
+    margin: 0;
+    padding: 0;
+    border: none;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font: 500 15px var(--font-sans);
+  }
+  #presentation[open] { display: grid; grid-template-rows: auto 1fr auto; }
+  header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1vh 3vw;
+    color: var(--text-secondary);
+  }
+  dialog button { padding: 0 14px; min-height: 44px; border-radius: var(--radius); }
+  dialog button:enabled:hover { background: var(--bg-muted); }
+  button:disabled { opacity: .3; cursor: default; }
+  footer { justify-content: center; gap: 1rem; font: 15px var(--font-mono); }
+  footer button { font: 28px var(--font-sans); }
+  .stage, .preview > div { container-type: size; }
+  section:not([hidden]) {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 9cqw;
+    font: min(2.1cqw, 4.6cqh)/1.4 var(--font-sans);
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  small {
+    color: var(--accent);
+    font: 500 .65em var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  h2 {
+    color: var(--text);
+    font: 500 2.6em/1.06 var(--font-serif);
+    letter-spacing: -.035em;
+    margin: .32em 0;
+    text-wrap: balance;
+  }
+  section:not([hidden]):has(> img) { flex-direction: row; align-items: center; justify-content: space-between; }
+  section:has(p) h2 { font-size: 3.4em; }
+  section > img { width: 32cqw; max-height: 85%; object-fit: contain; border-radius: .35em; }
+  .row {
+    display: grid;
+    gap: 2%;
+    align-items: baseline;
+    border-top: 1px solid var(--line-strong);
+    padding: .55em 0;
+  }
+  strong { color: var(--text); font: 600 1.14em/1.26 var(--font-serif); }
+  .experience {
+    grid-template-columns: 16% 35% 1fr;
+    font-size: .88em;
+  }
+  .paper {
+    grid-template-columns: 8% 24% 1fr;
+    font-size: .82em;
+  }
+  .paper strong {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .years { font: .85em var(--font-mono); color: var(--accent); }
+  section:not([hidden]):has(.photos) {
+    padding: 3cqh 2.5cqw 0;
+    justify-content: flex-start;
+  }
+  section:has(.photos) h2 { margin: 0; text-align: center; }
+  .photos {
+    display: flex;
+    justify-content: center;
+    flex: 1;
+    align-items: center;
+    padding-bottom: 7cqh;
+    gap: .7cqw;
+  }
+  .photos img {
+    width: auto;
+    height: min(21.65cqw, 70cqh);
+    object-fit: contain;
+  }
+  dialog dialog { width: min(350px, 88vw); padding: 0 16px 16px; }
+  dialog dialog::backdrop { background: #24211e66; }
+  dialog dialog header { position: sticky; top: 0; background: var(--bg); z-index: 1; padding: 6px; }
+  .preview {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    text-align: left;
+    font-size: 13px;
+    scroll-margin-top: 56px;
+  }
+  .preview > div { aspect-ratio: 16/9; margin-top: 8px; background: var(--surface); border: 1px solid var(--line); }
+  .preview[aria-current=true] { background: var(--bg-muted); }
+  .preview[aria-current=true] > div { outline: 2px solid var(--link); }
+  section:has(.interests) h2 { text-align: center; margin: 0 0 .65em; }
+  .interests {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.15em;
+    text-align: center;
+    font: 500 min(2.05cqw, 4.5cqh)/1.15 var(--font-serif);
+    color: var(--text);
+  }
+  .interests span {
+    display: grid;
+    place-content: center;
+    width: 30%;
+    height: 4em;
+    padding: 0 .5em;
+    border-radius: 10em;
+  }
+  .interests span:nth-child(1) { background: #f1deca; }
+  .interests span:nth-child(2) { background: #dce8d7; }
+  .interests span:nth-child(3) { background: #d9e6f2; }
+  .interests span:nth-child(4) { background: #e5ddf2; }
+  .interests span:nth-child(5) { background: #f1dada; }
+  @container (aspect-ratio < 1) {
+    section:not([hidden]) { font-size: min(4.3cqw, 3.2cqh); padding: 0 6cqw; }
+    section:not([hidden]):has(> img) { flex-direction: column-reverse; align-items: start; justify-content: center; gap: 4cqh; }
+    section > img { width: 52cqw; max-height: 40cqh; }
+    section:has(p) h2 { font-size: 2.8em; }
+    .interests { font-size: min(5cqw, 3.6cqh); gap: .65em; }
+    .interests span { width: min(100%, 15em); height: 3.2em; }
+    .row { display: block; }
+    .paper { font-size: min(3.65cqw, 2.26cqh); }
+    .paper .years { margin-right: .6em; }
+    .paper strong { margin: .2em 0 0; }
+    .experience { font-size: min(4cqw, 2.6cqh); }
+    .experience strong { margin: .1em 0; }
+    strong { display: block; margin-bottom: .3em; }
+    .photos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      padding-bottom: 0;
+      gap: 1cqh;
+    }
+    .photos img { width: 100%; height: min(26cqh, 58cqw); }
+    .photos img:is(:first-child, :nth-child(4)) { object-position: right; }
+    .photos img:is(:nth-child(2), :last-child) { object-position: left; }
+    .photos img:nth-child(3) { grid-column: span 2; object-position: center; }
+  }
+</style>

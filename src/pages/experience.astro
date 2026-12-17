@@ -85,7 +85,11 @@ const workExperience = [...jobs].sort(
                 {item.entry.data.team && <p class="team">{item.entry.data.team}</p>}
                 <div class="role-row">
                   <p class="role-line">{item.entry.data.role}</p>
-                  <p class="dates">{formatRange(item.entry.data.start, item.entry.data.end)}</p>
+                  <p class="dates">
+                    {item.entry.data.precision === "year"
+                      ? formatYearRange(item.entry.data.start, item.entry.data.end)
+                      : formatRange(item.entry.data.start, item.entry.data.end)}
+                  </p>
                 </div>
                 {item.entry.data.highlights.length > 0 && (
                   <ul>
