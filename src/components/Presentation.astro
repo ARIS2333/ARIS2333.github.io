@@ -104,7 +104,6 @@ const number = (n: number) => String(n).padStart(2, "0");
   const prev = deck.querySelector<HTMLButtonElement>("[data-prev]")!;
   const next = deck.querySelector<HTMLButtonElement>("[data-next]")!;
   let current = 0;
-  let ownsFullscreen = false;
 
   function show(index: number) {
     current = Math.max(0, Math.min(index, slides.length - 1));
@@ -120,21 +119,6 @@ const number = (n: number) => String(n).padStart(2, "0");
   document.querySelector(".launch")!.addEventListener("click", () => {
     show(0);
     deck.showModal();
-    const root = document.documentElement;
-    if (!document.fullscreenElement && root.requestFullscreen) {
-      ownsFullscreen = true;
-      root.requestFullscreen().catch(() => { ownsFullscreen = false; });
-    }
-  });
-  deck.addEventListener("close", () => {
-    if (ownsFullscreen && document.fullscreenElement) document.exitFullscreen();
-    ownsFullscreen = false;
-  });
-  document.addEventListener("fullscreenchange", () => {
-    if (ownsFullscreen && !document.fullscreenElement) {
-      menu.close();
-      deck.close();
-    }
   });
   deck.querySelector("[data-close]")!.addEventListener("click", () => deck.close());
   prev.onclick = () => show(current - 1);
